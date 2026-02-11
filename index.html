@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be Mine?</title>
+    <style>
+        body { 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            min-height: 100vh; 
+            margin: 0; 
+            background-color: #ffe6e6; 
+            font-family: 'Arial', sans-serif;
+            overflow: hidden; 
+        }
+
+        .main-wrapper {
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            text-align: center; 
+            gap: 20px;
+        }
+
+        h1 { color: #d63384; font-size: 2.5rem; margin: 0; }
+
+        .btn-container { 
+            display: flex; 
+            gap: 20px; 
+            height: 60px; 
+            align-items: center; 
+            justify-content: center;
+        }
+
+        button { 
+            font-size: 22px; 
+            padding: 12px 35px; 
+            cursor: pointer; 
+            border-radius: 12px; 
+            border: none; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        #btnA { background-color: #ff4d6d; color: white; }
+        #btnB { background-color: #888; color: white; }
+
+        #meme-container { 
+            display: none; 
+            margin-top: 20px;
+        }
+
+        #meme-image { width: 300px; border-radius: 15px; }
+        #meme-text { color: red; font-size: 1.5rem; font-weight: bold; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="main-wrapper">
+        <h1>Will you be my Valentine? ❤️</h1>
+        
+        <div class="btn-container">
+            <button id="btnA" onclick="handleYesClick()">Yes</button>
+            <button id="btnB" onmouseover="handleNoInteraction()">No</button>
+        </div>
+
+        <div id="meme-container">
+            <h2 id="meme-text">DON'T MESS WITH MY HEART.</h2>
+            <img id="meme-image" src="https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHQ4emU3ZGs4aHc3N285bTF4ZDh4aGduNDd1enBuMHU0bnFkMWRmbSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/901mxGLGQN2PyCQpoc/giphy.gif" alt="Cat Meme">
+        </div>
+    </div>
+
+    <script>
+        let attempts = 0;
+        let isSwapped = false;
+        let isDoubleYes = false;
+
+        const btnA = document.getElementById('btnA'); 
+        const btnB = document.getElementById('btnB'); 
+        const memeImg = document.getElementById('meme-image');
+        const memeText = document.getElementById('meme-text');
+        const container = document.getElementById('meme-container');
+
+        const secondMeme = "https://i.giphy.com/media/v1.Y2lkPTc5MGI3NjExbjJ5Z3FlZGFkM3FqdWdveTZwcTVkYWZsY3lxazNqYzQ0a2EzbGF4ciZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/GAXXHdS0zXawVLOJLY/giphy.gif";
+
+        function handleNoInteraction() {
+            if (isDoubleYes) return; // Stop logic if already in final state
+
+            attempts++;
+
+            // 1. Show FIRST meme (At 5 tries)
+            if (attempts === 5) {
+                container.style.display = 'block';
+            }
+
+            // 2. FULL IDENTITY SWAP (At 6 tries)
+            if (attempts === 6 && !isSwapped) {
+                isSwapped = true;
+                btnA.innerText = "No";
+                btnA.style.backgroundColor = "#888";
+                btnB.innerText = "Yes";
+                btnB.style.backgroundColor = "#ff4d6d";
+                btnA.onmouseover = handleNoInteraction;
+                btnB.onmouseover = null;
+                btnB.onclick = celebrate;
+            }
+
+            // 3. SECOND MEME REPLACEMENT (At 10 tries)
+            if (attempts >= 10) {
+                if (!memeImg.src.includes("GAXXHdS0zXawVLOJLY")) {
+                    memeImg.src = secondMeme;
+                    memeText.style.display = "none";
+                }
+            }
+
+            // 4. DOUBLE YES UPGRADE (Triggered after meme change on next hover)
+            if (attempts >= 11) {
+                isDoubleYes = true;
+                
+                // Turn both buttons into static "Yes" buttons
+                btnA.innerText = "Yes";
+                btnA.style.backgroundColor = "#ff4d6d";
+                btnA.onmouseover = null; // Stop moving
+                btnA.onclick = celebrate;
+
+                btnB.innerText = "Yes";
+                btnB.style.backgroundColor = "#ff4d6d";
+                btnB.onmouseover = null;
+                btnB.onclick = celebrate;
+
+                return; // Stop the movement logic here
+            }
+
+            // Move whichever button is currently "No"
+            const activeNoBtn = isSwapped ? btnA : btnB;
+            moveButton(activeNoBtn);
+        }
+
+        function moveButton(btn) {
+            if (btn.style.position !== 'absolute') {
+                btn.style.position = 'absolute';
+            }
+            const x = Math.random() * (window.innerWidth - btn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - btn.offsetHeight);
+            btn.style.left = x + 'px';
+            btn.style.top = y + 'px';
+        }
+
+        function handleYesClick() {
+            // Original Yes button click logic
+            if (!isSwapped || isDoubleYes) celebrate();
+        }
+
+        function celebrate() {
+            alert('Yay! ❤️ Success!');
+            container.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
